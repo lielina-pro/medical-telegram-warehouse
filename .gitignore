@@ -1,0 +1,33 @@
+# Secrets
+.env
+*.session
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Data (raw scraped data and images should NOT be committed)
+data/raw/telegram_messages/**/*.json
+data/raw/images/**/*.jpg
+data/raw/images/**/*.png
+*.csv
+
+# Logs
+logs/*.log
+
+# dbt
+medical_warehouse/target/
+medical_warehouse/dbt_packages/
+medical_warehouse/logs/
+
+# OS / IDE
+.DS_Store
+.vscode/*
+!.vscode/settings.json
+
+# Dagster
+.dagster_home/
