@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: dim_channels
+    description: "One row per Telegram channel, with aggregate activity stats."
+    columns:
+      - name: channel_key
+        description: "Surrogate key for the channel."
+        tests:
+          - unique
+          - not_null
+      - name: channel_name
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_dates
+    description: "Date dimension spanning the full range of scraped message dates."
+    columns:
+      - name: date_key
+        description: "Surrogate key in YYYYMMDD integer format."
+        tests:
+          - unique
+          - not_null
+      - name: date_day
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_messages
+    description: "Fact table — one row per Telegram message, linked to channel and date dimensions."
+    columns:
+      - name: message_id
+        description: "Telegram message ID (natural key)."
+        tests:
+          - not_null
+      - name: channel_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_channels')
+              field: channel_key
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_dates')
+              field: date_key

@@ -1,0 +1,22 @@
+# This file configures dbt's connection to Postgres.
+# It needs to live at ~/.dbt/profiles.yml (NOT inside the dbt project folder)
+# unless you pass --profiles-dir pointing here.
+#
+# Windows path: C:\Users\<you>\.dbt\profiles.yml
+# Mac/Linux path: ~/.dbt/profiles.yml
+#
+# Defaults below match the docker-compose Postgres setup out of the box.
+# Override any of them with real environment variables if your setup differs.
+
+medical_warehouse:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST_LOCAL', 'localhost') }}"
+      port: "{{ env_var('POSTGRES_PORT', '5432') | as_number }}"
+      user: "{{ env_var('POSTGRES_USER', 'postgres') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD', 'postgres') }}"
+      dbname: "{{ env_var('POSTGRES_DB', 'medical_warehouse') }}"
+      schema: public
+      threads: 4

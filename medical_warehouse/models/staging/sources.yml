@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "Raw, untransformed data loaded directly from the Telegram data lake."
+    tables:
+      - name: telegram_messages
+        description: "One row per scraped Telegram message, loaded as-is."
+        columns:
+          - name: message_id
+            description: "Telegram's internal message ID, unique per channel."
+            tests:
+              - not_null
+          - name: channel_name
+            description: "Telegram channel username the message came from."
+            tests:
+              - not_null

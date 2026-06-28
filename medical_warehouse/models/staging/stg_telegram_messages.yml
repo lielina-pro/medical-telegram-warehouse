@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: stg_telegram_messages
+    description: "Cleaned, deduplicated, type-cast Telegram messages — one row per message."
+    columns:
+      - name: message_id
+        description: "Telegram message ID."
+        tests:
+          - not_null
+      - name: channel_name
+        description: "Source channel username."
+        tests:
+          - not_null
+      - name: message_date
+        description: "Timestamp the message was posted."
+        tests:
+          - not_null

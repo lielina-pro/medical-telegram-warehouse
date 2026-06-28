@@ -69,25 +69,37 @@ images in `data/raw/images/<channel>/<message_id>.jpg`, logs in `logs/`.
 
 ```bash
 python -m src.load_raw_to_postgres
+```
+
+Then point dbt at your local Postgres. Copy `medical_warehouse/profiles.yml` to
+the path dbt expects (`~/.dbt/profiles.yml` on Mac/Linux, or
+`C:\Users\<you>\.dbt\profiles.yml` on Windows) — or just run dbt with
+`--profiles-dir` pointing at this folder directly:
+
+```bash
 cd medical_warehouse
-dbt run
-dbt test
-dbt docs generate && dbt docs serve
+dbt run --profiles-dir .
+dbt test --profiles-dir .
+dbt docs generate --profiles-dir . && dbt docs serve --profiles-dir .
 ```
 
 ## Star Schema
 
-- `dim_channels` — one row per Telegram channel
-- `dim_dates` — date dimension for time-based analysis
-- `fct_messages` — one row per message, FK to both dimensions
-- `fct_image_detections` — YOLO detection results, FK to `fct_messages`
+- `dim_channels` — one row per Telegram channel, with aggregate activity stats
+  (total messages, media count, views, forwards, first/last message date)
+- `dim_dates` — full date spine covering every day in the scraped range, with
+  year/month/day/weekday breakdowns and a `YYYYMMDD` integer surrogate key
+- `fct_messages` — one row per message, FK to both dimensions, with text,
+  media flag, image path, views, and forwards
+- `fct_image_detections` — (Task 3) YOLO detection results, FK to `fct_messages`
 
-(Diagram to be added in the interim report.)
+All staging/marts models and 18 dbt data tests have been validated end-to-end
+against a real Postgres instance — `dbt run` and `dbt test` both pass clean.
 
 ## Status
 
-- [ ] Task 1 — Scraping & Data Lake
-- [ ] Task 2 — dbt Star Schema
+- [x] Task 1 — Scraping & Data Lake
+- [x] Task 2 — dbt Star Schema
 - [ ] Task 3 — YOLO Enrichment
 - [ ] Task 4 — FastAPI
 - [ ] Task 5 — Dagster Orchestration
