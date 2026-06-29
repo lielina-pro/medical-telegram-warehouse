@@ -83,6 +83,25 @@ dbt test --profiles-dir .
 dbt docs generate --profiles-dir . && dbt docs serve --profiles-dir .
 ```
 
+### 7. Run YOLOv8 object detection + load results (Task 3)
+
+```bash
+python -m src.yolo_detect
+```
+
+This scans every image in `data/raw/images/`, runs YOLOv8n detection on
+each one, classifies it (`promotional` / `product_display` / `lifestyle` /
+`other`), and writes `data/processed/yolo_detections.csv`. First run
+downloads the ~6MB `yolov8n.pt` weights automatically. Then load the
+results and rebuild dbt:
+
+```bash
+python -m src.load_detections_to_postgres
+cd medical_warehouse
+dbt run --profiles-dir .
+dbt test --profiles-dir .
+```
+
 ## Star Schema
 
 - `dim_channels` — one row per Telegram channel, with aggregate activity stats
@@ -91,15 +110,33 @@ dbt docs generate --profiles-dir . && dbt docs serve --profiles-dir .
   year/month/day/weekday breakdowns and a `YYYYMMDD` integer surrogate key
 - `fct_messages` — one row per message, FK to both dimensions, with text,
   media flag, image path, views, and forwards
-- `fct_image_detections` — (Task 3) YOLO detection results, FK to `fct_messages`
+- `fct_image_detections` — one row per YOLOv8-detected object, FK to
+  `fct_messages` (via `message_id`), `dim_channels`, and `dim_dates`
 
-All staging/marts models and 18 dbt data tests have been validated end-to-end
+All staging/marts models and 32 dbt data tests have been validated end-to-end
 against a real Postgres instance — `dbt run` and `dbt test` both pass clean.
+
+## Task 3 Notes — Object Detection Classification Scheme
+
+YOLOv8n is trained on COCO, which has no pharmacy/cosmetics-specific
+classes. "Product" presence is approximated using COCO classes that
+resemble packaged goods (`bottle`, `cup`, `vase`, `wine glass`). Each image
+is classified as:
+
+- **promotional** — person + product detected (someone holding/showing an item)
+- **product_display** — product detected, no person
+- **lifestyle** — person detected, no product
+- **other** — neither detected
+
+This is a known limitation of general-purpose pretrained models on
+domain-specific imagery — worth discussing in the final report's analysis
+section alongside whether promotional posts get more views than
+product_display posts, and which channels lean more visual.
 
 ## Status
 
 - [x] Task 1 — Scraping & Data Lake
 - [x] Task 2 — dbt Star Schema
-- [ ] Task 3 — YOLO Enrichment
+- [x] Task 3 — YOLO Enrichment
 - [ ] Task 4 — FastAPI
 - [ ] Task 5 — Dagster Orchestration

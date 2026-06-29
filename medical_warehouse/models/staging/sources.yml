@@ -16,3 +16,14 @@ sources:
             description: "Telegram channel username the message came from."
             tests:
               - not_null
+      - name: image_detections
+        description: "One row per YOLOv8-detected object, recomputed and reloaded on each run of src/yolo_detect.py."
+        columns:
+          - name: message_id
+            description: "Telegram message ID the image belongs to."
+            tests:
+              - not_null
+          - name: detected_class
+            description: "COCO class name detected by YOLOv8n, or 'none' if no objects were detected."
+            tests:
+              - not_null

@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: stg_image_detections
+    description: "Cleaned, type-cast YOLOv8 detection results — one row per detected object (or one 'none' row per image with zero detections)."
+    columns:
+      - name: message_id
+        description: "Telegram message ID the image belongs to."
+        tests:
+          - not_null
+      - name: detected_class
+        description: "COCO class name, or 'none' if nothing was detected above the confidence threshold."
+        tests:
+          - not_null
+      - name: image_category
+        description: "Derived classification: promotional, product_display, lifestyle, or other."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['promotional', 'product_display', 'lifestyle', 'other']
