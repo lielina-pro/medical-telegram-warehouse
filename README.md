@@ -102,6 +102,20 @@ dbt run --profiles-dir .
 dbt test --profiles-dir .
 ```
 
+### 8. Run the analytical API (Task 4)
+
+```bash
+uvicorn api.main:app --reload
+```
+
+Interactive docs at http://127.0.0.1:8000/docs. Four endpoints, all reading
+from the dbt marts:
+
+- `GET /api/reports/top-products?limit=10` — keyword-frequency proxy for most-mentioned products/terms
+- `GET /api/channels/{channel_name}/activity` — per-channel stats + recent daily posting trend
+- `GET /api/search/messages?query=paracetamol&limit=20` — keyword search over message text
+- `GET /api/reports/visual-content` — YOLOv8 image-category breakdown overall and per channel
+
 ## Star Schema
 
 - `dim_channels` — one row per Telegram channel, with aggregate activity stats
@@ -138,5 +152,5 @@ product_display posts, and which channels lean more visual.
 - [x] Task 1 — Scraping & Data Lake
 - [x] Task 2 — dbt Star Schema
 - [x] Task 3 — YOLO Enrichment
-- [ ] Task 4 — FastAPI
+- [x] Task 4 — FastAPI
 - [ ] Task 5 — Dagster Orchestration

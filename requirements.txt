@@ -21,3 +21,4 @@ dagster-webserver==1.7.9
 
 pandas==2.2.2
 pytest==8.2.2
+httpx==0.27.0
