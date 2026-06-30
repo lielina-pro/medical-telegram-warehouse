@@ -116,6 +116,33 @@ from the dbt marts:
 - `GET /api/search/messages?query=paracetamol&limit=20` — keyword search over message text
 - `GET /api/reports/visual-content` — YOLOv8 image-category breakdown overall and per channel
 
+### 9. Run the orchestrated pipeline (Task 5)
+
+```bash
+dagster dev -f pipeline.py
+```
+
+UI at http://localhost:3000. This wires the entire pipeline into one
+Dagster job with a real dependency graph (not just a linear chain):
+
+```
+scrape_telegram_data
+      |
+      +--> load_raw_to_postgres -----+
+      |                              v
+      +--> run_yolo_enrichment -----> run_dbt_transformations
+```
+
+`run_dbt_transformations` only fires once **both** raw tables
+(`raw.telegram_messages` and `raw.image_detections`) are loaded, since
+`fct_image_detections` needs both. A daily schedule (`0 2 * * *` UTC) is
+defined but disabled by default — turn it on from the Dagster UI's
+Overview → Schedules tab. A run-failure sensor logs an alert on any failed
+run (see `pipeline.py` for where to wire in a real Slack/email webhook).
+
+To run it: open the UI, click into the `medical_warehouse_pipeline` job,
+and click **Launch Run** — watch each op execute in order in the run view.
+
 ## Star Schema
 
 - `dim_channels` — one row per Telegram channel, with aggregate activity stats
@@ -153,4 +180,4 @@ product_display posts, and which channels lean more visual.
 - [x] Task 2 — dbt Star Schema
 - [x] Task 3 — YOLO Enrichment
 - [x] Task 4 — FastAPI
-- [ ] Task 5 — Dagster Orchestration
+- [x] Task 5 — Dagster Orchestration
